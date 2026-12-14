@@ -1,17 +1,58 @@
 const userInput = document.getElementById("userInput");
-
 const sendBtn = document.getElementById("sendBtn");
-
 const chatArea = document.getElementById("chatArea");
-
 const welcome = document.getElementById("welcome");
-
 const newChat = document.getElementById("newChat");
 
 let history = [];
 
 
-// Display message
+// Markdown Renderer
+
+function renderMarkdown(text) {
+
+    if (typeof marked === "undefined") {
+        return document.createTextNode(text);
+    }
+
+    const html = marked.parse(text);
+
+    const template = document.createElement("template");
+    template.innerHTML = html;
+
+    // Remove unsafe HTML elements
+    template.content.querySelectorAll(
+        "script, iframe, object, embed, form"
+    ).forEach(element => element.remove());
+
+    // Remove dangerous attributes and URLs
+    template.content.querySelectorAll("*").forEach(element => {
+
+        [...element.attributes].forEach(attribute => {
+
+            const name = attribute.name.toLowerCase();
+            const value = attribute.value.trim().toLowerCase();
+
+            if (name.startsWith("on")) {
+                element.removeAttribute(attribute.name);
+            }
+
+            if (
+                ["href", "src", "xlink:href"].includes(name) &&
+                value.startsWith("javascript:")
+            ) {
+                element.removeAttribute(attribute.name);
+            }
+
+        });
+
+    });
+
+    return template.content;
+}
+
+
+// Display Message
 
 function addMessage(text, sender) {
 
@@ -26,17 +67,25 @@ function addMessage(text, sender) {
         const icon = document.createElement("div");
 
         icon.className = "ai-icon";
-
         icon.textContent = "✦";
 
         message.appendChild(icon);
+
     }
 
     const content = document.createElement("div");
 
     content.className = "message-content";
 
-    content.textContent = text;
+    if (sender === "ai") {
+
+        content.appendChild(renderMarkdown(text));
+
+    } else {
+
+        content.textContent = text;
+
+    }
 
     message.appendChild(content);
 
@@ -47,7 +96,7 @@ function addMessage(text, sender) {
 }
 
 
-// Send message
+// Send Message
 
 async function sendMessage() {
 
@@ -56,23 +105,19 @@ async function sendMessage() {
     if (!message || sendBtn.disabled) return;
 
     welcome.style.display = "none";
-
     chatArea.style.display = "block";
 
     addMessage(message, "user");
 
     userInput.value = "";
-
     userInput.style.height = "auto";
 
     sendBtn.disabled = true;
-
     sendBtn.textContent = "…";
 
     const loading = document.createElement("div");
 
     loading.className = "message ai-message";
-
     loading.textContent = "✦ NOVA AI is thinking...";
 
     chatArea.appendChild(loading);
@@ -90,21 +135,42 @@ async function sendMessage() {
             },
 
             body: JSON.stringify({
-
                 message: message,
-
                 history: history
-
             })
 
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+
+            data = JSON.parse(responseText);
+
+        } catch {
+
+            throw new Error(
+                "Server returned an invalid response. Check Render logs."
+            );
+
+        }
 
         loading.remove();
 
         if (!response.ok) {
-            throw new Error(data.error || "Something went wrong.");
+
+            throw new Error(
+                data.error || "Something went wrong."
+            );
+
+        }
+
+        if (!data.reply) {
+
+            throw new Error("AI response is empty.");
+
         }
 
         addMessage(data.reply, "ai");
@@ -123,16 +189,17 @@ async function sendMessage() {
         loading.remove();
 
         addMessage(
-            "Error: " + error.message,
+            "⚠️ " + error.message,
             "ai"
         );
+
+        console.error("NOVA AI Error:", error);
 
     }
 
     finally {
 
         sendBtn.disabled = false;
-
         sendBtn.textContent = "➤";
 
         userInput.focus();
@@ -142,14 +209,14 @@ async function sendMessage() {
 }
 
 
-// Button click
+// Button Click
 
 sendBtn.addEventListener("click", sendMessage);
 
 
-// Enter key
+// Enter Key
 
-userInput.addEventListener("keydown", function (event) {
+userInput.addEventListener("keydown", function(event) {
 
     if (event.key === "Enter" && !event.shiftKey) {
 
@@ -162,9 +229,9 @@ userInput.addEventListener("keydown", function (event) {
 });
 
 
-// Auto resize
+// Auto Resize
 
-userInput.addEventListener("input", function () {
+userInput.addEventListener("input", function() {
 
     this.style.height = "auto";
 
@@ -173,11 +240,11 @@ userInput.addEventListener("input", function () {
 });
 
 
-// Suggestion buttons
+// Suggestion Buttons
 
 document.querySelectorAll(".suggestion").forEach(button => {
 
-    button.addEventListener("click", function () {
+    button.addEventListener("click", function() {
 
         userInput.value = this.textContent.replace(/^[^\w]+/, "").trim();
 
@@ -190,7 +257,7 @@ document.querySelectorAll(".suggestion").forEach(button => {
 
 // New Chat
 
-newChat.addEventListener("click", function () {
+newChat.addEventListener("click", function() {
 
     history = [];
 
@@ -202,4 +269,7 @@ newChat.addEventListener("click", function () {
 
     userInput.value = "";
 
+    userInput.style.height = "auto";
+
 });
+
