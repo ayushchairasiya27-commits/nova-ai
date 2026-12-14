@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NOVA AI - Smart Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>✦</span> NOVA AI
+            </div>
+
+            <button class="new-chat" id="newChat">
+                + New Chat
+            </button>
+
+            <div class="side-title">
+                YOUR ASSISTANT
+            </div>
+
+            <div class="side-item">
+                ✨ Smart AI Assistant
+            </div>
+
+            <div class="side-item">
+                💻 Coding Help
+            </div>
+
+            <div class="side-item">
+                📚 Study Assistant
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar">N</div>
+
+                <div>
+                    <h4>NOVA AI</h4>
+                    <p>Free Assistant</p>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+
+        <main class="main">
+
+            <header>
+
+                <div>
+                    <h2>AI Assistant</h2>
+                    <p>Powered by Gemini AI</p>
+                </div>
+
+                <div class="status">
+                    <span></span> Online
+                </div>
+
+            </header>
+
+
+            <!-- Welcome Screen -->
+
+            <section class="welcome" id="welcome">
+
+                <div class="welcome-icon">
+                    ✦
+                </div>
+
+                <h1>Welcome to <span>NOVA AI</span></h1>
+
+                <p>
+                    Your intelligent AI companion.
+                    Ask anything and explore something new.
+                </p>
+
+                <div class="suggestions">
+
+                    <button class="suggestion">
+                        💻 Explain Python
+                    </button>
+
+                    <button class="suggestion">
+                        🚀 Give me startup ideas
+                    </button>
+
+                    <button class="suggestion">
+                        📚 Help me study
+                    </button>
+
+                    <button class="suggestion">
+                        🌍 Tell me something interesting
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- Chat Messages -->
+
+            <section class="chat-area" id="chatArea">
+
+            </section>
+
+
+            <!-- Input -->
+
+            <div class="input-container">
+
+                <div class="input-box">
+
+                    <textarea id="userInput" placeholder="Message NOVA AI..." rows="1"></textarea>
+
+                    <button id="sendBtn">
+                        ➤
+                    </button>
+
+                </div>
+
+                <p class="disclaimer">
+                    NOVA AI can make mistakes. Verify important information.
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}">
+    </script>
+
+</body>
+
+</html>
